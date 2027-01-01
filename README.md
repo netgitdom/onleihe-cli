@@ -21,12 +21,20 @@ onleihe vormerken 1
 ```
 
 `onleihe login` fragt Verbund oder Stadt, Bibliothek, Ausweisnummer und Passwort
-interaktiv; das Passwort wird verdeckt gelesen und nicht gespeichert.
+interaktiv. Gespeicherte Angaben lassen sich mit Enter übernehmen. Das Passwort
+wird verdeckt gelesen und nicht gespeichert.
 `onleihe verbund Heilbronn` wählt den Verbund und fragt bei mehreren Treffern
 nach der Bibliothek. Der technische Slug `heilbronnfranken` funktioniert weiter
 als Alternative. `suche`, `zeige` und `verbuende` funktionieren ohne Login über
 einen Gast-Token. `konto`, `merke`, `vormerken` und `ausleihen` brauchen eine
 Anmeldung.
+
+Die CLI erneuert ein abgelaufenes Zugriffstoken mit dem gespeicherten
+Refresh-Token vor dem Aufruf. Meldet die Onleihe erst beim Aufruf HTTP 401,
+versucht die CLI die Erneuerung und wiederholt den Aufruf höchstens einmal.
+Bei einer Berechtigungsablehnung zeigt sie stattdessen einen Zugriffsfehler.
+Mit `onleihe login refresh` kannst du die Erneuerung manuell auslösen.
+Fehlt das Refresh-Token oder wird es abgelehnt, ist `onleihe login` erneut nötig.
 
 ## Befehle
 
@@ -147,7 +155,7 @@ onleihe suche "Gesang der Flusskrebse" --typ ebook --json
 | `1` | Nicht gefunden oder fachlicher Fehler (404, 410, 3xx, 200 ohne Daten) |
 | `2` | Usage/Config: fehlender Verbund, ungültiger Filterwert, fehlende Bestätigung |
 | `3` | Netz-/Quellfehler: HTTP 5xx, 401 nach Token-Erneuerung, Quellhinweis |
-| `4` | Login nötig oder Login abgelaufen |
+| `4` | Login fehlt, ist abgelaufen oder der Kontozugriff wurde verweigert |
 
 Jeder Fehler nennt den nächsten Schritt. Es gibt keine Tracebacks, auch nicht
 bei Strg+C oder EOF.

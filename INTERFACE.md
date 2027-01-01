@@ -160,7 +160,9 @@ TT.MM.JJJJ)`. Fehlercode `already-lent` → „Bereits ausgeliehen“.
 ### `onleihe login [--verbund NAME] [--bibliothek NAME|NR]`
 
 Fragt im TTY `Verbund`, `Bibliothek`, `Ausweisnummer` und `Passwort`
-(verdeckt, `getpass`). Mit `--verbund`/`--bibliothek` und den Env-Variablen
+(verdeckt, `getpass`). Gespeicherte Vorgaben lassen sich mit Enter übernehmen.
+Die Ausweisnummer wird nur für die bisherige Bibliothek vorgeschlagen.
+Mit `--verbund`/`--bibliothek` und den Env-Variablen
 `ONLEIHE_USER`/`ONLEIHE_PASSWORD` läuft der Login auch ohne TTY (nur Agenten).
 Speichert Tokens und Zugang in der Konfigurationsdatei, nie im Repo.
 
@@ -169,6 +171,12 @@ Speichert Tokens und Zugang in der Konfigurationsdatei, nie im Repo.
   prüfen); keine Tracebacks, auch nicht bei Strg+C/EOF.
 - Login gilt erst als erfolgreich, wenn das Konto (`my-account`/`my-media`)
   geladen werden konnte.
+
+### `onleihe login refresh`
+
+Erneuert das Zugriffstoken der gespeicherten Anmeldung ohne Eingaben. Ein
+gültiges Refresh-Token ist erforderlich. Bei Erfolg lautet der JSON-Status
+`erneuert`, bei fehlender oder abgelaufener Anmeldung lautet der Exit-Code 4.
 
 ### `onleihe logout`
 
@@ -182,7 +190,7 @@ Löscht Tokens und Login lokal. Idempotent, Exit 0 auch ohne Login.
 | `1` | Nicht gefunden oder fachlicher Fehler (404, 410, 3xx, 200 ohne Daten) |
 | `2` | Usage/Config: fehlender Verbund, ungültiger Filterwert, fehlende Bestätigung |
 | `3` | Netz-/Quellfehler: HTTP 5xx, 401 nach Token-Erneuerung, Quellhinweis im 200-Body, Timeout |
-| `4` | Login nötig oder Login abgelaufen |
+| `4` | Login fehlt, ist abgelaufen oder der Kontozugriff wurde verweigert |
 
 Usage-Fehler nennen die erlaubten Werte. Jeder Fehler nennt den nächsten Schritt.
 Fehler-JSON enthält `"fehler"`, `"exit"` und `"hinweis"`.

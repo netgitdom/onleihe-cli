@@ -6,6 +6,8 @@ import json
 
 from conftest import (
     KNOWN_PRODUCT,
+    LID,
+    OID,
     PID,
     REPO,
     UID,
@@ -18,6 +20,27 @@ from conftest import (
 )
 
 from fake_server import FakeServer
+
+
+def test_login_uebernimmt_gespeicherten_verbund_bibliothek_und_ausweis(workdir):
+    with FakeServer(document_spec(), REPO) as server:
+        login = setup_login(workdir, server)
+        assert login.returncode == 0, login.combined
+
+        login = run_pty_steps(
+            workdir, server, ["login"],
+            [
+                ("[heilbronnfranken.onleihe.de]", ""),
+                ("[Stadtbibliothek Heilbronn]", ""),
+                ("Enter für gespeicherte Nummer", ""),
+                ("Passwort", "geheim"),
+            ],
+        )
+        assert login.returncode == 0, login.combined
+        assert "Login erfolgreich" in login.combined
+        request = [item for item in server.requests if item.path.endswith("/auth/login")][-1]
+        body = json.loads(request.raw_body)
+        assert (body["onleiheId"], body["libraryId"], body["username"]) == (OID, LID, "testausweis")
 
 
 def test_sitzung_installation_login_und_konto(workdir):
